@@ -1,4 +1,5 @@
 using CampusEvents.Data;
+using CampusEvents.Models;
 using Microsoft.EntityFrameworkCore;
 
 // Services registration
@@ -47,3 +48,5 @@ if (app.Environment.IsDevelopment())
 }
 
 app.Run();
+
+public partial class Program { }
