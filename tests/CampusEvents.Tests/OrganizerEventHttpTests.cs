@@ -44,7 +44,8 @@ public class OrganizerEventHttpTests
 			builder.UseContentRoot(Path.Combine(solutionRoot, "src", "CampusEvents"));
 			builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
 			{
-				["ConnectionStrings:DefaultConnection"] = database.ConnectionString
+				["ConnectionStrings:DefaultConnection"] = database.ConnectionString,
+				["Logging:LogLevel:Microsoft.AspNetCore.HttpLogging.HttpLoggingMiddleware"] = "Information"
 			}));
 			builder.ConfigureTestServices(services =>
 			{

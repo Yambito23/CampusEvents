@@ -21,4 +21,4 @@
 
 **Date:** 2026-11-28
 
-**Commit reference:** Pending Lesson 3 commit.
+**Commit reference:** Lesson 3 commit.
