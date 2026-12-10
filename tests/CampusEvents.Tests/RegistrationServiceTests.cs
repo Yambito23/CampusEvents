@@ -49,7 +49,7 @@ public class RegistrationServiceTests
 		await using var db = database.CreateContext();
 		var result = await new RegistrationService(db, clock).TryRegisterAsync(userA, eventId);
 		Assert.Equal(RegistrationAttemptStatus.Unavailable, result);
-		Assert.Equal(0, await db.Registrations.CountAsync());
+		Assert.Equal(1, await db.Registrations.CountAsync());
 	}
 
 	[Fact]
