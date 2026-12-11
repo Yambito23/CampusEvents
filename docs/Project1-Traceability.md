@@ -181,3 +181,62 @@ Production-specific operational policies must follow the decisions and approvals
 | Production deployment acceptance | Scheduled for the deployment phase under AC-012 |
 
 **Overall result:** The CEMS requirements addressed by Lessons 1–9 have been implemented and verified according to the recorded project evidence. The Release artifact and supporting documentation are prepared for the subsequent deployment and final acceptance phase.
+
+## 9. GitHub Actions CI and Release Artifact Evidence
+
+### 9.1 Successful main-branch verification
+
+**Workflow:** CEMS CI
+**Workflow run:** https://github.com/Yambito23/CampusEvents/actions/runs/48644825343
+**Source commit:** `f33d3a6e28375be5ce6f3b748fee4377d0a4e507`
+**Trigger:** Manual workflow dispatch on `main`
+**Result:** SUCCESS
+
+The downloaded test-results artifact contained `CampusEventsCi.trx`, with the following results:
+
+| Test counter | Result |
+|---|---:|
+| Total | 78 |
+| Executed | 78 |
+| Passed | 78 |
+| Failed | 0 |
+| Errors | 0 |
+| Skipped / not executed | 0 |
+
+### 9.2 Release artifact identity and integrity
+
+| Item | Recorded value |
+|---|---|
+| Release artifact | `campusevents-release-f33d3a6e28375be5ce6f3b748fee4377d0a4e507` |
+| Artifact download | https://github.com/Yambito23/CampusEvents/actions/runs/48644825343/artifacts/16456223086 |
+| GitHub artifact digest | `sha256:fb393f422477a75653f6830028602eadd480f3986bfff44eefdba5892083ad98` |
+| Downloaded package | `campusevents-release.zip` |
+| Downloaded ZIP SHA-256 | `14ebb5220bf93da925657de3310d63d90ce710e983a6c04cd81fd7f48baca0e0` |
+| Test-results artifact | `campusevents-test-results-48644825343` |
+| Test-results download | https://github.com/Yambito23/CampusEvents/actions/runs/48644825343/artifacts/16456381551 |
+| GitHub test-results artifact digest | `sha256:f9475c7f071f493a5296627abab5a962e11f33e6ca12d0a55c255b760d58681e` |
+
+The downloaded Release ZIP checksum was independently calculated using Windows `certutil -hashfile` with SHA-256. The GitHub artifact digests identify the uploaded artifact objects and are recorded separately from the checksum of the ZIP inside the downloaded Release artifact.
+
+### 9.3 Deliberate CI failure verification
+
+A temporary test-only change was committed to verify that failing tests prevent Release publication.
+
+| Item | Recorded value |
+|---|---|
+| Failed workflow run | https://github.com/Yambito23/CampusEvents/actions/runs/48638903742 |
+| Test-change commit | `35ac71cf7fc5ca6877696191684a8062a5b758d7` |
+| Deliberate change | Changed the expected registration count from `0` to `1` in `RegistrationServiceTests.cs` |
+| Test result | FAILED, as expected |
+| Test-results upload | Succeeded |
+| Release publication | Skipped |
+| Release packaging and SHA-256 | Skipped |
+| Release artifact upload | Skipped |
+
+The assertion was restored in commit `58dd3fac73909cd264bba8e10acae55e83d9f105`. The subsequent pull-request CI run succeeded:
+
+https://github.com/Yambito23/CampusEvents/actions/runs/48641294631
+
+The temporary failure-verification pull request was closed without merging.
+
+**CI acceptance result:** IMPLEMENTED—VERIFIED. The successful run produced downloadable Release and test-results artifacts, and the deliberate failing-test run prevented Release publication and packaging.

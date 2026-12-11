@@ -165,3 +165,57 @@ The designated application maintainer, deployment operator, and DBA are responsi
 Institution-specific approval, access, recovery, and notification requirements must continue to be followed during production operations.
 
 **Overall SOP status: IMPLEMENTED—VERIFIED.**
+
+## 6. GitHub Actions CI and Release Artifact Evidence
+
+### 6.1 Successful Release workflow
+
+The Release was built and verified through the `CEMS CI` GitHub Actions workflow on `main`.
+
+| Item | Recorded value |
+|---|---|
+| Workflow run | https://github.com/Yambito23/CampusEvents/actions/runs/48644825343 |
+| Source commit | `f33d3a6e28375be5ce6f3b748fee4377d0a4e507` |
+| Workflow result | SUCCESS |
+| Automated tests | 78 passed, 0 failed, 0 errors |
+| Test-results file | `CampusEventsCi.trx` |
+
+### 6.2 Release artifact verification
+
+| Item | Recorded value |
+|---|---|
+| Release artifact | `campusevents-release-f33d3a6e28375be5ce6f3b748fee4377d0a4e507` |
+| Artifact download | https://github.com/Yambito23/CampusEvents/actions/runs/48644825343/artifacts/16456223086 |
+| Downloaded package | `campusevents-release.zip` |
+| Downloaded package SHA-256 | `14ebb5220bf93da925657de3310d63d90ce710e983a6c04cd81fd7f48baca0e0` |
+| GitHub artifact digest | `sha256:fb393f422477a75653f6830028602eadd480f3986bfff44eefdba5892083ad98` |
+| Test-results artifact | `campusevents-test-results-48644825343` |
+| Test-results download | https://github.com/Yambito23/CampusEvents/actions/runs/48644825343/artifacts/16456381551 |
+| Test-results artifact digest | `sha256:f9475c7f071f493a5296627abab5a962e11f33e6ca12d0a55c255b760d58681e` |
+
+The downloaded ZIP checksum was independently calculated with Windows `certutil`. The GitHub artifact digest identifies the uploaded artifact object and is recorded separately.
+
+The package and test-results artifacts were downloaded and inspected. The Release ZIP's SHA-256 was calculated successfully, and the TRX counters confirmed that all 78 tests passed.
+
+### 6.3 CI failure-gate verification
+
+A temporary test-only change was used to verify that CI blocks Release publication when tests fail.
+
+| Item | Recorded value |
+|---|---|
+| Failed workflow run | https://github.com/Yambito23/CampusEvents/actions/runs/48638903742 |
+| Test-change commit | `35ac71cf7fc5ca6877696191684a8062a5b758d7` |
+| Deliberate test change | Expected registration count changed from `0` to `1` |
+| Test execution | Failed as expected |
+| Test-results upload | Succeeded |
+| Release publication | Skipped |
+| Release packaging and checksum | Skipped |
+| Release artifact upload | Skipped |
+
+The original assertion was restored in commit `58dd3fac73909cd264bba8e10acae55e83d9f105`. The subsequent CI run succeeded:
+
+https://github.com/Yambito23/CampusEvents/actions/runs/48641294631
+
+The temporary pull request used for this test was closed without merging.
+
+**CI release-gate result: VERIFIED.** A failing test prevents publication and packaging of a Release artifact. A successful run produces the downloadable Release and test-results artifacts required for release review.
