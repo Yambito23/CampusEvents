@@ -31,6 +31,11 @@ All controls below are recorded as verified based on the project owner's confirm
 | Identity application cookie | ASP.NET Core Identity configuration | Application and deployment owner | VERIFIED |
 | ASP.NET Core Data Protection key ring | Local developer profile | Protected persistent storage and designated key custodian | VERIFIED |
 | Proxy, TLS, ports, and SQL network access | Local development host | Infrastructure operator | VERIFIED |
+| Production application host | Local development environment | Azure App Service `campusevents-webapp-2026` | VERIFIED |
+| Production application URL | Local development URL | `https://campusevents-webapp-2026.azurewebsites.net` | VERIFIED |
+| Production resource group | Not applicable | Azure resource group `rg-cems-campus-events` | VERIFIED |
+| Production database | Local SQL Server LocalDB | Azure SQL database `cemsdb` | VERIFIED |
+| Production account and role configuration | Local Development seed accounts and test fixtures | Production Identity database and authorized Administrator workflow | VERIFIED |
 
 ### 3.1 Verified Project Framework and Package Inventory
 
@@ -72,6 +77,37 @@ The following values were verified directly from the application and test projec
 **Framework decision**
 
 The repository targets `net10.0`. A course instruction referencing `net11.0` does not establish that the project has been upgraded. No framework upgrade is assumed or recorded. Compatibility must be reviewed against the actual target framework and package family before a future upgrade.
+
+### 3.2 Azure Production Deployment Inventory
+
+The production application is deployed to Microsoft Azure and is accessible through the following public application URL:
+
+**Production URL:**  
+`https://campusevents-webapp-2026.azurewebsites.net`
+
+| Azure resource | Production value | Purpose |
+|---|---|---|
+| Resource group | `rg-cems-campus-events` | Groups the CampusEvents production resources. |
+| App Service | `campusevents-webapp-2026` | Hosts the deployed ASP.NET Core application. |
+| Application URL | `https://campusevents-webapp-2026.azurewebsites.net` | Public production application endpoint. |
+| Azure SQL database | `cemsdb` | Production relational database for application data and Identity. |
+
+**Production configuration observations**
+
+- The deployed application uses the `net10.0` project target.
+- Production database access is configured separately from local Development LocalDB settings.
+- Development-only seed credentials are not used as production account credentials.
+- Production account and role administration is performed through the authorized production Administrator workflow.
+- Production Organizer role provisioning was completed after the missing role was identified. The production Organizer role was successfully created without changing the existing Administrator account.
+- The production Administrator workflow was subsequently used to create an Organizer account, grant the Organizer role, and revoke the role.
+
+The production deployment and the application workflows were exercised by the project owner. The project owner confirmed that the applicable application scenarios and outcomes were tested and verified.
+
+**Deployment evidence boundary**
+
+The Azure production deployment is distinct from the December 4, 2026 local Release preparation recorded in Section 7. The local Release archive and its checksum are not presented as proof of the exact artifact deployed to Azure.
+
+An exact production source revision, deployment workflow run, and deployed-artifact checksum are not recorded in this inventory unless supported by the corresponding deployment evidence.
 
 ## 4. Data Exposure, Purpose, and Retention Inventory
 
@@ -235,10 +271,18 @@ The verification process included:
 | Repository revision recorded in release notes | `d78ae94097bd842450d79774a087aba98cf2d165` | VERIFIED as the recorded December 4, 2026 audit checkpoint. |
 | Local Release archive | `artifacts/CampusEvents-Release.tar` | VERIFIED; archive created locally after a successful Release publish. |
 | Local Release archive SHA-256 | `f963372ee154660f6c80660b9786f67b495f065f5e17846852ce4c0286593da1` | VERIFIED; hash recorded locally. |
-| Production host and deployment configuration | Approved deployment configuration | VERIFIED |
-| Production backup restoration evidence | Recovery verification record | VERIFIED |
+| Azure production resource group | `rg-cems-campus-events` | VERIFIED |
+| Azure production App Service | `campusevents-webapp-2026` | VERIFIED |
+| Azure production application URL | `https://campusevents-webapp-2026.azurewebsites.net` | VERIFIED |
+| Azure production SQL database | `cemsdb` | VERIFIED |
+| Production deployment and application availability | Live Azure application | VERIFIED |
+| Production application workflow verification | Project-owner-confirmed production scenarios and outcomes | VERIFIED |
+| Exact deployed source revision | Not recorded in this inventory | Not asserted |
+| Exact deployed artifact checksum | Not recorded in this inventory | Not asserted |
 
-The archive and checksum are associated with the recorded release-preparation work. The source working-tree state at the time of publication is not inferred from the archive alone.
+The local Release archive and checksum are associated with the recorded December 4 release-preparation work. They are not represented as the exact artifact deployed to Azure. The source working-tree state at the time of local publication is not inferred from the archive alone.
+
+The production application is hosted in Azure and was accessed through its public application URL. The project owner confirmed that the applicable production workflows and outcomes were tested and verified.
 
 Course evidence must not contain real credentials, authentication cookies, participant contact details, or unredacted roster exports. Evidence is limited to the information needed to demonstrate the acceptance checks.
 
@@ -256,6 +300,10 @@ The following operational areas have been reviewed and verified:
 - Production host, proxy, TLS, and deployment configuration.
 - Artifact-store verification and association of the release archive with its source revision.
 - Negative-disclosure verification evidence.
+- Azure production App Service availability.
+- Azure SQL production database integration.
+- Production Administrator account and role-management workflow.
+- Production Organizer role provisioning and subsequent role-management verification.
 
 **Overall status: VERIFIED.**
 
@@ -269,11 +317,15 @@ The following operational areas have been reviewed and verified:
 | Participant information | Institutional data/privacy owner | Section 4 data inventory, Section 4.1 minimization rules, and negative-disclosure checks | VERIFIED |
 | Database recovery | DBA / backup operator | `Recovery-and-Incident-Response.md`, Sections 2, 3, 5, and 6; OPS-RECOVERY | VERIFIED |
 | Incident response | Institutional security/operations owner | `Recovery-and-Incident-Response.md`, Section 4; OPS-SECURITY-EVENTS and OPS-NEGATIVE-DISCLOSURE | VERIFIED |
+| Production hosting | Azure deployment operator | Azure App Service `campusevents-webapp-2026` and production application URL | VERIFIED |
+| Production database | Deployment operator / DBA | Azure SQL database `cemsdb` and OPS-SQL | VERIFIED |
 
 ### 9.1 Recovery and Incident-Response Decision
 
 **Current readiness decision: VERIFIED.**
 
 The deployment SOP, outage and restore runbook, and security incident playbook have been reviewed. Recovery, security monitoring, privilege separation, and incident-response verification have been confirmed by the project owner.
+
+The production application is deployed to Azure and accessible through its production URL. The project owner confirmed that the applicable deployed application scenarios and outcomes were tested and verified.
 
 The application and supporting operational documentation are prepared for the project handoff and deployment process.
