@@ -262,3 +262,7 @@ The project requirements, acceptance criteria, and verification evidence are mai
 [Project 1 Traceability Record](docs/Project1-Traceability.md)
 
 Keep the traceability record aligned with observed results. Do not mark an operational check as verified solely because its documentation or implementation exists.
+
+## Live Production Deployment
+
+**Production URL:** campusevents-webapp-2026-djeja8a9cagkg2h0.brazilsouth-01.azurewebsites.net
