@@ -8,6 +8,22 @@ The procedures are intended for an application maintainer, deployment operator, 
 
 Destructive recovery actions against production require authorization from the designated DBA or host operator.
 
+### 1.1 Production Environment
+
+The production Campus Events Management System is hosted in Microsoft Azure.
+
+| Resource | Production value |
+|---|---|
+| Resource group | `rg-cems-campus-events` |
+| App Service | `campusevents-webapp-2026` |
+| Public application URL | `https://campusevents-webapp-2026.azurewebsites.net` |
+| Azure SQL database | `cemsdb` |
+| Application target framework | `net10.0` |
+
+The production application is accessed through its public Azure App Service URL. Production database diagnosis and recovery must use the approved Azure SQL configuration and designated database operators.
+
+Production credentials and connection strings must not be copied into this document, screenshots, or general incident records.
+
 ## 2. Outage and Recovery Runbook
 
 ### 2.1 Initial Non-Destructive Diagnosis
@@ -28,6 +44,7 @@ When CEMS returns an HTTP 500 error, loses its SQL connection, reports a migrati
 
 3. **Confirm database identity**
    - Ask the DBA or authorized operator to confirm the SQL Server instance and database name.
+   - For the Azure production environment, confirm that the intended database is `cemsdb`.
    - Verify that the application is configured for the intended environment.
    - Do not expose or copy connection strings, passwords, or other secrets into general incident records.
 
@@ -311,7 +328,58 @@ A release-binary rollback restores application code, not database rows removed b
 
 If a migration has removed or transformed data, the DBA must evaluate the approved database recovery procedure and the compatibility of the application version with the restored schema and data. Deploying an older binary does not reverse database changes.
 
-## 7. Operational Decisions and Maintenance
+## 7. Production Recovery and Incident Coordination
+
+The production environment uses Azure App Service and Azure SQL. The production resources are:
+
+| Resource | Production value |
+|---|---|
+| Resource group | `rg-cems-campus-events` |
+| App Service | `campusevents-webapp-2026` |
+| Application URL | `https://campusevents-webapp-2026.azurewebsites.net` |
+| Azure SQL database | `cemsdb` |
+
+For an outage affecting the live application:
+
+1. Identify whether the failure affects the App Service, database, application configuration, or a specific workflow.
+2. Preserve the observation time, affected URL, error reference, and relevant trace IDs.
+3. Have the authorized hosting operator inspect App Service availability and configuration.
+4. Have the DBA or authorized database operator inspect Azure SQL availability, database identity, and migration history.
+5. Compare the deployed application identity with the approved release record where that information is available.
+6. Do not change production schema, restore a database, or rotate production secrets without authorization.
+7. Record the diagnosis, responsible operator, recovery decision, and result.
+
+The public application URL is:
+
+`https://campusevents-webapp-2026.azurewebsites.net`
+
+The project owner confirmed that the deployed application and its applicable workflows and outcomes were tested and verified. This production application verification is separate from the Lesson 9 tabletop recovery exercise.
+
+### 7.1 Production Role Provisioning Incident
+
+During production setup, the application reported that the Organizer role did not exist.
+
+The issue was addressed using a separate production role-provisioning utility. The utility successfully created the missing Organizer role in the production database and did not change the existing Administrator account.
+
+After role provisioning, the production Administrator workflow was used to:
+
+- Create an Organizer account.
+- Grant the Organizer role.
+- Revoke the Organizer role.
+
+The project owner confirmed that the production role-management workflow and applicable outcomes were tested and verified.
+
+The bootstrap utility is a setup aid, not an application runtime endpoint. It must not be treated as a general production account-management interface.
+
+### 7.2 Production Recovery Evidence Boundary
+
+The production application was accessed through its Azure URL and the project owner confirmed that applicable deployed workflows and outcomes were tested and verified.
+
+This confirmation establishes application workflow verification. It does not, by itself, claim that a destructive production database restore was performed or that an exact deployed artifact checksum was independently recorded.
+
+The isolated restore procedure in Section 3 and the tabletop rehearsal in Section 6 remain distinct from production application availability and workflow verification.
+
+## 8. Operational Decisions and Maintenance
 
 The following recovery and incident-response areas have been reviewed and verified:
 
@@ -322,13 +390,18 @@ The following recovery and incident-response areas have been reviewed and verifi
 - Authentication session invalidation and Data Protection key-ring recovery procedures.
 - Privacy review, notification, and evidence-retention procedures.
 - Recovery tabletop scenario and operator responsibilities.
+- Azure App Service and Azure SQL production resource identification.
+- Production Administrator and Organizer role-management recovery considerations.
+- Production incident diagnosis and escalation responsibilities.
 
 These procedures must be maintained as the application, hosting environment, and institutional policies change.
 
-## 8. Final Readiness Decision
+## 9. Final Readiness Decision
 
 **Overall status: IMPLEMENTED—VERIFIED.**
 
 The CEMS outage runbook, isolated database restore procedure, security incident playbook, recovery objectives, and recovery rehearsal documentation have been reviewed and verified.
+
+The production application is deployed to Azure and accessible through its public application URL. The project owner confirmed that applicable production application scenarios and outcomes were tested and verified.
 
 The procedures establish clear responsibilities, protect production data during recovery, preserve limited audit evidence, and provide a controlled approach to restoring application service.

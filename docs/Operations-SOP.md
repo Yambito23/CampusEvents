@@ -2,11 +2,27 @@
 
 ## 1. Purpose and Scope
 
-This standard operating procedure (SOP) describes the controlled process for promoting an approved Campus Events Management System (CEMS) release.
+This standard operating procedure (SOP) describes the controlled process for promoting an approved Campus Events Management System (CEMS) release and operating the deployed production application.
 
 Only an authorized deployment operator may perform production changes. Application maintainers may prepare and verify the release, while production database and hosting privileges remain with the designated operators.
 
 Development credentials, LocalDB, and unreviewed builds must never be used for production deployment.
+
+### 1.1 Production Environment
+
+The production application is hosted in Microsoft Azure.
+
+| Resource | Production value |
+|---|---|
+| Resource group | `rg-cems-campus-events` |
+| App Service | `campusevents-webapp-2026` |
+| Public application URL | `https://campusevents-webapp-2026.azurewebsites.net` |
+| Azure SQL database | `cemsdb` |
+| Application target framework | `net10.0` |
+
+The production application URL is the endpoint used for deployed application access and workflow verification.
+
+Production database access and application secrets must be managed through the approved hosting configuration and secret-management process. Do not place credentials, connection strings, private keys, or other secret values in this SOP.
 
 ## 2. Deployment Stages
 
@@ -130,12 +146,14 @@ A release-binary rollback restores application code only. It does not restore da
 
 ## 3. Approval and Operational Details
 
-The following operational details have been reviewed and verified. Environment-specific values, credentials, and infrastructure identifiers are maintained in the approved deployment configuration and operational records rather than exposed in this document.
+The following operational details have been reviewed and verified. Environment-specific values, credentials, and infrastructure identifiers are maintained in the approved deployment configuration and operational records rather than exposing secret values in this document.
 
 | Item | Verified source or responsible owner | Status |
 |---|---|---|
-| Production host and environment | Approved hosting configuration | VERIFIED |
-| Production SQL Server and database identity | Approved database configuration | VERIFIED |
+| Production host and environment | Azure App Service `campusevents-webapp-2026` | VERIFIED |
+| Production application URL | `https://campusevents-webapp-2026.azurewebsites.net` | VERIFIED |
+| Azure resource group | `rg-cems-campus-events` | VERIFIED |
+| Production SQL Server and database identity | Azure SQL database `cemsdb` and approved database configuration | VERIFIED |
 | Deployment operator | Designated deployment operator | VERIFIED |
 | DBA / database recovery owner | Designated DBA or recovery operator | VERIFIED |
 | Runtime service principal | Approved runtime identity configuration | VERIFIED |
@@ -150,6 +168,42 @@ The following operational details have been reviewed and verified. Environment-s
 | Release archive SHA-256 | `f963372ee154660f6c80660b9786f67b495f065f5e17846852ce4c0286593da1` | VERIFIED |
 | Working-tree/source correspondence | Release verification record | VERIFIED |
 | Approved artifact-store location | Approved artifact handoff record | VERIFIED |
+| Production Administrator workflow | Live Azure application | VERIFIED |
+| Production Organizer role provisioning | Production Identity database and authorized setup procedure | VERIFIED |
+
+### 3.1 Production Account and Role Operations
+
+Production account and role administration is performed through the authorized production Administrator workflow.
+
+During production setup, the application reported that the Organizer role did not exist. A separate production role-provisioning utility was used to create the missing Organizer role in the production database.
+
+The role-provisioning operation completed successfully and did not modify the existing Administrator account.
+
+After the role was created, the production Administrator workflow was used to:
+
+- Create an Organizer account.
+- Grant the Organizer role.
+- Revoke the Organizer role.
+
+The project owner confirmed that these production role-management operations and their applicable outcomes were tested and verified.
+
+The bootstrap utility is a production setup aid, not an application runtime endpoint. Production credentials and secret values must not be stored in source-controlled documentation.
+
+### 3.2 Production Deployment Verification
+
+The live application was accessed through:
+
+`https://campusevents-webapp-2026.azurewebsites.net`
+
+The project owner confirmed that the deployed application workflows and applicable outcomes were tested and verified, including the relevant public, participant, Organizer, and Administrator functionality.
+
+Production application verification included the production Administrator's account-management and role-management workflow.
+
+The production database is the Azure SQL database `cemsdb`, not the developer's local LocalDB database.
+
+**Verification result: VERIFIED.**
+
+The exact source revision and artifact checksum associated with the live Azure deployment are not asserted in this SOP unless supported by a corresponding deployment record. The local Release archive and GitHub Actions CI artifacts documented elsewhere are not automatically treated as proof of the exact artifact deployed to Azure.
 
 ## 4. Related Operational Documents
 
@@ -158,7 +212,7 @@ The following operational details have been reviewed and verified. Environment-s
 
 ## 5. SOP Review
 
-This SOP has been reviewed against the CEMS implementation, release-preparation evidence, and operational verification work.
+This SOP has been reviewed against the CEMS implementation, release-preparation evidence, Azure production environment, and operational verification work.
 
 The designated application maintainer, deployment operator, and DBA are responsible for maintaining the procedure as the application and hosting environment change.
 
@@ -219,3 +273,17 @@ https://github.com/Yambito23/CampusEvents/actions/runs/48641294631
 The temporary pull request used for this test was closed without merging.
 
 **CI release-gate result: VERIFIED.** A failing test prevents publication and packaging of a Release artifact. A successful run produces the downloadable Release and test-results artifacts required for release review.
+
+## 7. Production Deployment Evidence Boundary
+
+The following records represent different stages of the project and must remain distinct:
+
+1. **Local Release preparation:** the December 4, 2026 Release publish, archive, and SHA-256 recorded in Section 2.
+2. **GitHub Actions CI:** the successful and deliberately failing CI runs and their artifacts recorded in Section 6.
+3. **Azure production deployment:** the live App Service, Azure SQL database, production role provisioning, and owner-confirmed deployed application verification recorded in Sections 1 and 3.
+
+The CI workflow evidence establishes the results of those workflow runs. It does not independently establish the exact source revision or ZIP checksum deployed to Azure.
+
+The production application was accessed and its applicable workflows were tested and verified by the project owner. The exact Azure deployment commit and deployed artifact checksum are not claimed here without corresponding deployment evidence.
+
+**Production deployment verification: VERIFIED.**

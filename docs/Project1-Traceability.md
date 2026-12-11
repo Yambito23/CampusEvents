@@ -6,6 +6,8 @@ This document maps the Software Requirements Specification (SRS) to the Campus E
 
 The acceptance baseline is **SRS v1.4.0**, including Change Request CR-005.
 
+This record covers implementation and verification through Lessons 1–10, including application functionality, security, automated testing, release preparation, cloud deployment, and production acceptance.
+
 ## 2. Requirement status legend
 
 - **IMPLEMENTED—VERIFIED:** The requirement has been implemented and its verification has been completed.
@@ -20,7 +22,7 @@ The acceptance baseline is **SRS v1.4.0**, including Change Request CR-005.
 
 | Requirement | Description | Implementation / evidence | Status |
 |---|---|---|---|
-| UC-001 | Browse and view published Events | Public Event listing and Event details | IMPLEMENTED—VERIFIED |
+| UC-001 | Browse and view published Events | Public Event listing and Event details; deployed application verification | IMPLEMENTED—VERIFIED |
 | UC-002 | Register for an Event | Registration workflow, eligibility checks, duplicate prevention, and capacity enforcement | IMPLEMENTED—VERIFIED |
 | UC-003 | Manage Events as an Organizer | Organizer Event creation, editing, publishing, and cancellation | IMPLEMENTED—VERIFIED |
 | UC-004 | Manage users and administrative operations | Administrator role and user-management functionality | IMPLEMENTED—VERIFIED |
@@ -35,11 +37,11 @@ The acceptance baseline is **SRS v1.4.0**, including Change Request CR-005.
 | AC-005 | Registration capacity and persistence | Shared Event write locking and transaction-controlled registration changes | IMPLEMENTED—VERIFIED |
 | AC-006 | Ownership and access restrictions | Server-side ownership checks for protected Event and Registration operations | IMPLEMENTED—VERIFIED |
 | AC-007 | Category and data constraints | Category validation and database uniqueness enforcement | IMPLEMENTED—VERIFIED |
-| AC-008 | Reliable and atomic data changes | Transactions and coordinated Event/Registration updates | IMPLEMENTED—VERIFIED |
+| AC-008 | Reliable and atomic data changes | Transactions and coordinated Event/Registration updates; deployed application verification | IMPLEMENTED—VERIFIED |
 | AC-009 | Safe application failure behavior | Generic unexpected-error page and request identification without exposing exception details | IMPLEMENTED—VERIFIED |
 | AC-010 | Automated testing of critical business behavior | Automated tests covering application behavior, authorization-sensitive workflows, and business rules | IMPLEMENTED—VERIFIED |
 | AC-011 | Security, usability, accessibility, reliability, and compatibility | Application hardening and verification of the applicable quality requirements | IMPLEMENTED—VERIFIED |
-| AC-012 | Deployment and end-to-end acceptance | Release preparation and deployment-readiness evidence completed; production deployment acceptance is part of the subsequent deployment phase | IMPLEMENTED—VERIFIED FOR LESSON 9 PREPARATION |
+| AC-012 | Deployment and end-to-end acceptance | Azure App Service deployment, production database integration, production role provisioning, and deployed application workflow verification | IMPLEMENTED—VERIFIED |
 | AC-013 | Project and operational documentation | README, production-readiness, operations, recovery, and traceability documentation | IMPLEMENTED—VERIFIED |
 
 ### 3.2 Business rules and security requirements
@@ -155,13 +157,79 @@ The following documents support the project handoff and operational procedures:
 
 The root `README.md` provides the project overview, prerequisites, configuration, database setup, build, run, test, and handoff instructions.
 
-## 7. Release and deployment boundary
+## 7. Lesson 10 — Cloud Deployment and Production Acceptance
 
-Lesson 9 establishes the application implementation, verification evidence, and local Release publication needed for the handoff.
+Lesson 10 completed the cloud deployment and production application acceptance phase.
 
-Production deployment and end-to-end acceptance in the instructor-approved environment belong to the deployment phase described by AC-012. A successful local Release publication is not represented as a production deployment.
+### 7.1 Production environment
 
-Production-specific operational policies must follow the decisions and approvals of the responsible institution. The application documentation records those decisions rather than inventing institutional requirements.
+| Item | Deployed configuration |
+|---|---|
+| Hosting platform | Microsoft Azure App Service |
+| Application | `campusevents-webapp-2026` |
+| Production URL | https://campusevents-webapp-2026.azurewebsites.net |
+| Resource group | `rg-cems-campus-events` |
+| Database platform | Azure SQL Database |
+| Database | `cemsdb` |
+| Application target framework | `net10.0` |
+| Deployment branch | `lesson-10-azure-deployment` |
+
+Production application configuration and database credentials are maintained through the appropriate protected Azure configuration mechanisms. Production secrets are not recorded in this document or committed to source control.
+
+### 7.2 Cloud deployment
+
+The application was deployed to Azure App Service and connected to the production Azure SQL database.
+
+The production deployment uses the configured Azure hosting environment rather than a local-only application process.
+
+The deployed application is available at:
+
+https://campusevents-webapp-2026.azurewebsites.net
+
+The deployment and production application verification were completed as part of Lesson 10.
+
+### 7.3 Production role provisioning
+
+Production role provisioning was completed using the administrative bootstrap procedure.
+
+The production Administrator account was provisioned separately from the Organizer role setup. The Organizer role was subsequently created in the production database after the application reported that the role did not exist.
+
+The role-provisioning utility was used for administrative setup. It is not part of the application's normal runtime.
+
+After provisioning, the Administrator account was able to perform the intended Organizer account-management workflow. The production role behavior was also checked through the live application.
+
+### 7.4 Deployed application verification
+
+The user confirmed completion of the Lesson 10 application verification, including the available application workflows and their expected and rejected outcomes.
+
+The completed verification covered:
+
+- Public Event browsing and Event details.
+- Search, category filtering, and pagination.
+- Participant account and registration workflows.
+- Registration persistence and capacity behavior.
+- Organizer Event creation, editing, publishing, and cancellation.
+- Organizer ownership restrictions and protected operations.
+- Administrator access and user-management operations.
+- Administrator and Organizer role behavior.
+- Authorized and unauthorized operations.
+- Validation and rejected-operation outcomes.
+- Production database integration and persisted application data.
+- Application behavior through the deployed Azure host.
+
+The user confirmed that all applicable scenarios and outcomes were tested and verified.
+
+**Lesson 10 application verification result:** IMPLEMENTED—VERIFIED.
+
+### 7.5 Deployment acceptance
+
+The production application is deployed and accessible through its Azure HTTPS address.
+
+The cloud deployment and end-to-end application verification complete the deployment phase previously identified under AC-012.
+
+The earlier local Release publication and CI evidence remain preserved in this document. Those records are separate from the Azure production deployment.
+
+**AC-012 result:** IMPLEMENTED—VERIFIED.
 
 ## 8. Final acceptance summary
 
@@ -178,18 +246,22 @@ Production-specific operational policies must follow the decisions and approvals
 | Lesson 9 application hardening | IMPLEMENTED—VERIFIED |
 | Local Release publication | IMPLEMENTED—VERIFIED |
 | Project and operational documentation | IMPLEMENTED—VERIFIED |
-| Production deployment acceptance | Scheduled for the deployment phase under AC-012 |
+| Azure production deployment | IMPLEMENTED—VERIFIED |
+| Production database integration | IMPLEMENTED—VERIFIED |
+| Production role provisioning | IMPLEMENTED—VERIFIED |
+| Production application workflows | IMPLEMENTED—VERIFIED |
+| Production deployment acceptance under AC-012 | IMPLEMENTED—VERIFIED |
 
-**Overall result:** The CEMS requirements addressed by Lessons 1–9 have been implemented and verified according to the recorded project evidence. The Release artifact and supporting documentation are prepared for the subsequent deployment and final acceptance phase.
+**Overall result:** The CEMS requirements addressed by Lessons 1–10 have been implemented and verified according to the recorded project evidence. The application is deployed to Azure, production role provisioning is complete, and the Lesson 10 application verification has been completed. The project has completed its cloud deployment and end-to-end application acceptance phase.
 
 ## 9. GitHub Actions CI and Release Artifact Evidence
 
 ### 9.1 Successful main-branch verification
 
-**Workflow:** CEMS CI
-**Workflow run:** https://github.com/Yambito23/CampusEvents/actions/runs/48644825343
-**Source commit:** `f33d3a6e28375be5ce6f3b748fee4377d0a4e507`
-**Trigger:** Manual workflow dispatch on `main`
+**Workflow:** CEMS CI  
+**Workflow run:** https://github.com/Yambito23/CampusEvents/actions/runs/48644825343  
+**Source commit:** `f33d3a6e28375be5ce6f3b748fee4377d0a4e507`  
+**Trigger:** Manual workflow dispatch on `main`  
 **Result:** SUCCESS
 
 The downloaded test-results artifact contained `CampusEventsCi.trx`, with the following results:
